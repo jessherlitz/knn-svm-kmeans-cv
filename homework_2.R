@@ -1,6 +1,4 @@
-### Homework 2
-
-# Question 3.1.a
+## Question 3.1.a
 
 data <- read.table(
   "credit_card_data.txt", 
@@ -61,7 +59,7 @@ predictions <- predict(
 accuracy <- mean(predictions == test_data$V11)
 cat("Test accuracy = ", accuracy)
 
-# Question 3.1.b
+## Question 3.1.b
 
 set.seed(1234)
 
@@ -107,6 +105,7 @@ final_model <- kknn(
 test_accuracy_b <- mean(fitted(final_model) == test_data_b$V11)
 cat("Test accuracy = ", test_accuracy_b)
 
+## Plot
 plot(k_values, validation_accuracies, 
      type = "b", 
      pch = 16,   
@@ -119,7 +118,7 @@ text(best_k, max(validation_accuracies),
      paste0("best k = ", best_k), 
      pos = 2)
 
-###### Another SPLIT
+## Splitting data differently (more training data)
 
 set.seed(1234)
 index_b <- createDataPartition(data$V11, p=0.8, list=FALSE)
@@ -164,7 +163,7 @@ final_model <- kknn(
 test_accuracy_b <- mean(fitted(final_model) == test_data_b$V11)
 cat("Test accuracy = ", test_accuracy_b)
 
-validation_accuracies
+## Plot
 plot(k_values, validation_accuracies, 
      type = "b", 
      pch = 16,   
@@ -174,5 +173,136 @@ plot(k_values, validation_accuracies,
      main = "K-NN Accuracy (Train-Val-Test Split)")
 
 axis(1, at = k_values, labels = k_values)
+
+## Question 4.2
+
+library(datasets)
+data(iris)
+summary(iris)
+View(iris)
+
+target <- iris[, 5]
+class(target)
+levels(target)
+#print(target)
+
+predictors <- iris[, 1:4]
+print(predictors)
+
+standardized_predictors = scale(predictors)
+#print(standardized_predictors)
+
+set.seed(1234)
+within_cluster_sum_squares <- numeric(15)
+
+for (k in 1:15) {
+  km <- kmeans(
+    standardized_predictors, 
+    centers = k, 
+    nstart = 25
+  )
+  
+  within_cluster_sum_squares[k] <- km$tot.withinss
+}
+
+## Plot
+plot(1:15, 
+     within_cluster_sum_squares, 
+     type = "o", 
+     pch = 15,
+     xlab = "Number of Clusters K",
+     ylab = "Within Cluster Sum of Squares"
+)
+
+set.seed(1234)
+kmeans_model <- kmeans(
+  standardized_predictors, 
+  centers = 3, 
+  nstart = 25
+)
+
+cluster_labels <- c("setosa", "versicolor", "virginica")
+predicted <- factor(kmeans_model$cluster, 
+                    levels = c(1, 2, 3), 
+                    labels = cluster_labels)
+
+table(
+  Predicted = predicted, 
+  Actual = target
+)
+
+########## Choosing the best predictors
+
+#install.packages("GGally")
+library(GGally)
+
+ggpairs(iris, 
+        columns = 1:4, 
+        aes(color = Species),
+        upper = list(continuous = "points"),
+        lower = list(continuous = "points"),
+        diag = list(continuous = "barDiag")
+        ) + ggtitle("Pairwise Comparison")
+
+target_class <- iris[, 5]
+print(target)
+
+best_predictors <- iris[, 3:4]
+print(best_predictors)
+
+standardized_best_predictors = scale(best_predictors)
+print(standardized_best_predictors)
+
+set.seed(1234)
+within_cluster_sum_squares_2 <- numeric(15)
+
+for (k in 1:15) {
+  km <- kmeans(
+    standardized_best_predictors, 
+    centers = k, 
+    nstart = 25
+  )
+  
+  within_cluster_sum_squares_2[k] <- km$tot.withinss
+}
+
+## Plot
+plot(1:15, 
+     within_cluster_sum_squares_2, 
+     type = "o", 
+     pch = 15,
+     xlab = "Number of Clusters K",
+     ylab = "Within Cluster Sum of Squares"
+)
+
+set.seed(1234)
+kmeans_best_model <- kmeans(
+  standardized_best_predictors, 
+  centers = 3, 
+  nstart = 25
+)
+
+cluster_labels <- c("versicolor", "virginica", "setosa")
+predicted <- factor(kmeans_best_model$cluster, 
+                    levels = c(1, 2, 3), 
+                    labels = cluster_labels)
+
+table(kmeans_best_model$cluster, target)
+
+table(
+  Predicted = predicted, 
+  Actual = target
+)
+
+
+
+
+
+
+
+
+
+
+
 
 
