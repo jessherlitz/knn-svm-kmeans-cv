@@ -6,7 +6,7 @@ data <- read.table(
   sep = ""
 )
 
-View(data)
+#View(data)
 #str(data)
 #class(data$V11)
 #typeof(data)
@@ -47,9 +47,8 @@ model <- train(
 )
 
 print(model)
-plot(model)
+plot(model, xlab = "K Values")
 print(model$bestTune)
-print(model$results[which.max(model$results$Accuracy), ])
 
 predictions <- predict(
   model, 
@@ -151,13 +150,13 @@ plot(k_values, validation_accuracies,
      lwd = 1,     
      xlab = "K Value", 
      ylab = "Validation Accuracy",
-     main = "K-NN Accuracy (Train-Val-Test Split)")
+     main = "K-NN Accuracy Trainining, Validate, Testing Split")
 
 text(best_k, max(validation_accuracies), 
      paste0("best k = ", best_k), 
      pos = 2)
 
-## Splitting data differently (more training data)
+#### Splitting data differently (more training data)
 
 set.seed(1234)
 index_b <- createDataPartition(data$V11, p=0.8, list=FALSE)
@@ -209,11 +208,11 @@ plot(k_values, validation_accuracies,
      lwd = 1,     
      xlab = "K Value", 
      ylab = "Validation Accuracy",
-     main = "K-NN Accuracy (Train-Val-Test Split)")
+     main = "K-NN Accuracy Trainining, Validate, Testing Split")
 
 axis(1, at = k_values, labels = k_values)
 
-## Train, Validate and Test on SVM
+##### Train, Validate and Test on SVM
 
 library(kernlab)
 
@@ -271,13 +270,13 @@ plot(c_values, validation_accuracies_svm,
 ## Question 4.2
 
 library(datasets)
-data(iris)
-summary(iris)
-View(iris)
+#data(iris)
+#summary(iris)
+#View(iris)
 
 target <- iris[, 5]
-class(target)
-levels(target)
+#class(target)
+#levels(target)
 #print(target)
 
 predictors <- iris[, 1:4]
